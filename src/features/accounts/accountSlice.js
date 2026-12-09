@@ -1,4 +1,6 @@
-const initialStateAccount = {
+import { createSlice } from "@reduxjs/toolkit";
+
+const initialState = {
   balance: 0,
   loan: 0,
   loanPurpose: "",
@@ -10,6 +12,46 @@ const ACCOUNT_WITHDRAW = "account/withdraw";
 const ACCOUNT_REQUEST_LOAN = "account/requestLoan";
 const ACCOUNT_PAY_LOAN = "account/payLoan";
 
+// Mordern way of the Redux store configuration is to use createSlice from @reduxjs/toolkit, which automatically sets up the store with good defaults and includes useful middleware like redux-thunk.st
+const accountSlice = createSlice({
+  name: "account",
+  initialState: initialState,
+  reducers: {
+    deposit(state, action) {
+      state.balance = state.balance + action.payload;
+    },
+    withdraw(state, action) {
+      state.balance = state.balance - action.payload;
+    },
+    requestLoan: {
+        prepare(amount, purpose) {
+            return {
+                payload: {
+                    amount,
+                    purpose
+                }
+            };
+        }, 
+        reducer(state, action) {
+        if (state.loan > 0) return;
+        state.loan = action.payload.amount;
+        state.loanPurpose = action.payload.purpose;
+        state.balance = state.balance + action.payload.amount;
+      },
+    },
+    payLoan(state) {
+      state.balance = state.balance - state.loan;
+      state.loan = 0;
+      state.loanPurpose = "";
+    },
+  },
+});
+
+
+export const { deposit, withdraw, requestLoan, payLoan } = accountSlice.actions;
+export default accountSlice.reducer;
+
+/*
 // Reducers Functions
 export default function accountReducer(state = initialStateAccount, action) {
   switch (action.type) {
@@ -82,3 +124,4 @@ export function requestLoan(amount, purpose) {
 export function payLoan() {
   return { type: ACCOUNT_PAY_LOAN };
 }
+*/
