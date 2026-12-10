@@ -1,31 +1,47 @@
-const initialStateCustomer = {
+import { createSlice } from "@reduxjs/toolkit";
+const initialState = {
   fullName: "",
   nationalId: "",
   createdAt: "",
 };
 
+
+const customerSlice = createSlice({
+    name: "customer",
+    initialState: initialState,
+    reducers:{
+        create(){
+            
+        }
+    }
+})
+
+
+
+
+
 // Create the  Customer Redux
-export default function customerReducer(state = initialStateCustomer, action) {
-  switch (action.type) {
-    
-    case "customer/createCustomer":
-      return {
-        ...state,
-        fullName: action.payload.fullName,
-        nationalId: action.payload.nationalId,
-        createdAt: action.payload.createdAt,
-      };
+// export default function customerReducer(state = initialStateCustomer, action) {
+//   switch (action.type) {
 
-    case "account/updateName":
-      return {
-        ...state,
-        fullName: action.payload.fullName,
-      };
+//     case "customer/createCustomer":
+//       return {
+//         ...state,
+//         fullName: action.payload.fullName,
+//         nationalId: action.payload.nationalId,
+//         createdAt: action.payload.createdAt,
+//       };
 
-    default:
-      return state;
-  }
-}
+//     case "account/updateName":
+//       return {
+//         ...state,
+//         fullName: action.payload.fullName,
+//       };
+
+//     default:
+//       return state;
+//   }
+// }
 
 
 

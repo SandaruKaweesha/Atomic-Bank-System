@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+
 const initialState = {
   balance: 0,
   loan: 0,
@@ -44,12 +45,35 @@ const accountSlice = createSlice({
       state.loan = 0;
       state.loanPurpose = "";
     },
+    convertingCurency(state) {
+        state.isLoading = true;
+        
+    }
   },
 });
 
 
-export const { deposit, withdraw, requestLoan, payLoan } = accountSlice.actions;
+export const {withdraw, requestLoan, payLoan } = accountSlice.actions;
 export default accountSlice.reducer;
+
+export function deposit(amount, currency) {
+  if (currency === "USD") return { type: ACCOUNT_DEPOSIT, payload: amount };
+
+  // Delay the action to simulate an API call
+  return async function (dispatch, getState) {
+    dispatch({ type: "account/convertingCurency" });
+    
+    // API Call
+    const res = await fetch(
+      `https://api.frankfurter.app/latest?amount=${amount}&from=${currency}&to=USD`,
+    );
+    const data = await res.json();
+    const convertedAmount = data.rates.USD;
+
+    // return Action
+    dispatch({ type: ACCOUNT_DEPOSIT, payload: convertedAmount });
+  };
+}
 
 /*
 // Reducers Functions
@@ -93,24 +117,7 @@ export default function accountReducer(state = initialStateAccount, action) {
 }
 
 // Action Creators
-export function deposit(amount, currency) {
-  if (currency === "USD") return { type: ACCOUNT_DEPOSIT, payload: amount };
 
-  // Delay the action to simulate an API call
-  return async function (dispatch, getState) {
-    dispatch({ type: "account/convertingCurency" });
-    
-    // API Call
-    const res = await fetch(
-      `https://api.frankfurter.app/latest?amount=${amount}&from=${currency}&to=USD`,
-    );
-    const data = await res.json();
-    const convertedAmount = data.rates.USD;
-
-    // return Action
-    dispatch({ type: ACCOUNT_DEPOSIT, payload: convertedAmount });
-  };
-}
 
 export function withdraw(amount) {
   return { type: ACCOUNT_WITHDRAW, payload: amount };
